@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=3.0">
+<title>Tennessee Agency AI Readiness Assessment | STS / CIO Office</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#F8F7F5;color:#1a1a1a;font-size:14px;line-height:1.5}
+  .app{display:flex;min-height:100vh}
+  .sidebar{width:230px;flex-shrink:0;background:#fff;border-right:.5px solid #E0DEDB;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+  .main{flex:1;padding:28px 36px;overflow-x:hidden}
+  .sidebar-header{padding:20px 16px 14px;border-bottom:.5px solid #E0DEDB}
+  .sidebar-logo{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+  .logo-mark{width:30px;height:30px;background:#1a4f8a;border-radius:7px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .logo-mark svg{width:18px;height:18px;fill:#fff}
+  .logo-text{font-size:13px;font-weight:700;color:#1a4f8a;letter-spacing:-.01em}
+  .sidebar-subtitle{font-size:11px;color:#999;line-height:1.5}
+  .sidebar-section{padding:12px 14px 4px;font-size:10px;font-weight:700;color:#ccc;letter-spacing:.1em;text-transform:uppercase}
+  .tab-btn{display:flex;align-items:center;gap:8px;width:100%;padding:7px 14px;background:none;border:none;cursor:pointer;font-size:12px;color:#444;text-align:left;transition:background .12s}
+  .tab-btn:hover{background:#EBF3FC;color:#1a4f8a}
+  .tab-btn.active{background:#EBF3FC;color:#1a4f8a;font-weight:600;border-left:3px solid #1a4f8a;padding-left:11px}
+  .tab-btn .label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tab-score{margin-left:auto;font-size:10px;font-weight:700;padding:1px 7px;border-radius:10px;flex-shrink:0}
+  .score-high{background:#E1F5EE;color:#0F6E56}
+  .score-mid{background:#FEF3CD;color:#854F0B}
+  .score-low{background:#FCEBEB;color:#A32D2D}
+  .page-header{margin-bottom:28px}
+  .page-header h1{font-size:24px;font-weight:600;color:#1a1a1a}
+  .page-header .subtitle{font-size:13px;color:#888;margin-top:4px}
+  .header-badges{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .badge{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px}
+  .badge-blue{background:#EBF3FC;color:#1a4f8a}
+  .badge-teal{background:#E1F5EE;color:#0F6E56}
+  .badge-amber{background:#FEF3CD;color:#854F0B}
+  .badge-slate{background:#EEEDEF;color:#4a4a5a}
+  .badge-red{background:#FCEBEB;color:#A32D2D}
+  .methodology{background:#fff;border:.5px solid #D0CECC;border-left:3px solid #1a4f8a;border-radius:0 10px 10px 0;padding:16px 20px;margin-bottom:24px}
+  .methodology h3{font-size:11px;font-weight:700;color:#1a4f8a;text-transform:uppercase;letter-spacing:.08em;margin-bottom:7px}
+  .methodology p{font-size:13px;color:#555;line-height:1.65}
+  .dim-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .dim-pill{font-size:11px;background:#EBF3FC;color:#1a4f8a;padding:3px 10px;border-radius:20px;font-weight:500}
+  .metrics-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+  .metric-card{background:#fff;border:.5px solid #E0DEDB;border-radius:10px;padding:16px 18px}
+  .metric-label{font-size:11px;color:#999;margin-bottom:6px}
+  .metric-val{font-size:28px;font-weight:600;color:#1a1a1a}
+  .metric-sub{font-size:11px;color:#bbb;margin-top:3px}
+  .chart-wrap{background:#fff;border:.5px solid #E0DEDB;border-radius:10px;padding:20px 22px;margin-bottom:24px}
+  .chart-wrap h2{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+  .chart-desc{font-size:12px;color:#aaa;margin-bottom:14px}
+  .chart-legend{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;font-size:11px;color:#888}
+  .legend-dot{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:4px}
+  .priority-wrap{background:#fff;border:.5px solid #E0DEDB;border-radius:10px;padding:20px 22px;margin-bottom:24px}
+  .priority-wrap h2{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;padding:8px 12px;background:#F8F7F5;color:#999;font-weight:700;border-bottom:.5px solid #E0DEDB;font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+  td{padding:9px 12px;border-bottom:.5px solid #F0EEE9;color:#333;vertical-align:top}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#fafaf8;cursor:pointer}
+  .priority-pill{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;display:inline-block}
+  .p-critical{background:#FCEBEB;color:#A32D2D}
+  .p-high{background:#FEF3CD;color:#854F0B}
+  .p-medium{background:#E1F5EE;color:#0F6E56}
+  .p-low{background:#EEEDEF;color:#5a5a6a}
+  .uc-tag{display:inline-block;font-size:10px;background:#EBF3FC;color:#1a4f8a;border-radius:4px;padding:2px 7px;margin:2px 2px 2px 0;font-weight:500;line-height:1.5}
+  .cards-section{background:#fff;border:.5px solid #E0DEDB;border-radius:10px;padding:20px 22px;margin-bottom:24px}
+  .cards-section h2{font-size:15px;font-weight:600;color:#1a1a1a;margin-bottom:4px}
+  .cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .summary-card{background:#F8F7F5;border:.5px solid #E0DEDB;border-radius:10px;padding:14px 16px;cursor:pointer;transition:border-color .15s,background .15s}
+  .summary-card:hover{border-color:#1a4f8a;background:#fff}
+  .sc-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .sc-abbr{font-size:13px;font-weight:600;color:#1a1a1a}
+  .sc-full{font-size:11px;color:#aaa;margin-top:2px;line-height:1.4}
+  .sc-circle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+  .bar-row{display:flex;align-items:center;gap:7px;margin-bottom:4px}
+  .bar-label{font-size:10px;color:#aaa;width:clamp(80px,10vw,100px);flex-shrink:0}
+  .bar-track{flex:1;background:#E8E6E0;border-radius:4px;height:4px}
+  .bar-fill{height:4px;border-radius:4px}
+  .bar-num{font-size:10px;color:#ccc;width:22px;text-align:right;flex-shrink:0}
+  .sc-focus{margin-top:10px;border-top:.5px solid #E8E6E0;padding-top:9px}
+  .sc-focus-label{font-size:10px;font-weight:700;color:#1a4f8a;margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+  .detail-wrap{display:none}
+  .detail-wrap.active{display:block}
+  .detail-circle{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;flex-shrink:0}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+  .detail-card{background:#fff;border:.5px solid #E0DEDB;border-radius:10px;padding:18px 20px}
+  .detail-card h3{font-size:10px;font-weight:700;color:#bbb;text-transform:uppercase;letter-spacing:.09em;margin-bottom:14px}
+  .dim-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+  .dim-label{font-size:12px;color:#444;width:clamp(120px,15vw,170px);flex-shrink:0}
+  .dim-track{flex:1;background:#F0EEE9;border-radius:4px;height:6px}
+  .dim-fill{height:6px;border-radius:4px}
+  .dim-num{font-size:11px;color:#bbb;width:28px;text-align:right;flex-shrink:0}
+  .signal-list{list-style:none}
+  .signal-item{display:flex;gap:8px;align-items:flex-start;margin-bottom:10px;font-size:12px;color:#444;line-height:1.55}
+  .sig-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:5px}
+  .dot-green{background:#1D9E75}
+  .dot-amber{background:#BA7517}
+  .dot-red{background:#A32D2D}
+  .sig-legend{margin-top:14px;padding-top:12px;border-top:.5px solid #E0DEDB;font-size:11px;color:#bbb;display:flex;gap:14px;flex-wrap:wrap}
+  .ai-box{background:#EBF3FC;border:.5px solid #B8D4EE;border-radius:10px;padding:18px 20px;margin-bottom:20px}
+  .ai-box h3{font-size:10px;font-weight:700;color:#1a4f8a;text-transform:uppercase;letter-spacing:.09em;margin-bottom:9px}
+  .ai-box p{font-size:13px;color:#1a3055;line-height:1.7}
+  .nav-btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+  .nav-btn{font-size:12px;padding:7px 14px;border:.5px solid #D0CECC;border-radius:6px;background:#fff;cursor:pointer;color:#555;transition:background .12s}
+  .nav-btn:hover{background:#F0EFF0;color:#1a1a1a}
+  .dash-footer{margin-top:28px;padding-top:16px;border-top:.5px solid #E0DEDB;font-size:11px;color:#ccc;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .sidebar::-webkit-scrollbar{width:4px}
+  .sidebar::-webkit-scrollbar-thumb{background:#ddd;border-radius:2px}
+
+  /* ── Fluid sizing: clamp() scales smoothly between breakpoints ── */
+  :root {
+    --sidebar-w: clamp(180px, 16vw, 260px);
+    --main-pad-x: clamp(14px, 3vw, 48px);
+    --main-pad-y: clamp(14px, 2.5vh, 36px);
+    --h1-size: clamp(18px, 2vw, 26px);
+    --card-pad: clamp(10px, 1.4vw, 20px);
+    --metric-val-size: clamp(20px, 2.4vw, 30px);
+    --body-font: clamp(12px, 1.1vw, 14px);
+  }
+  body { font-size: var(--body-font); }
+  .sidebar { width: var(--sidebar-w); }
+  .main { padding: var(--main-pad-y) var(--main-pad-x); }
+  .page-header h1 { font-size: var(--h1-size); }
+  .metric-val { font-size: var(--metric-val-size); }
+  .metric-card,.detail-card,.chart-wrap,.priority-wrap,.cards-section,.methodology,.ai-box { padding: var(--card-pad); }
+
+  /* Cards grid: auto-fill so it naturally reflows on any screen width */
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .metrics-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+
+  /* Large monitors: chart grows with viewport */
+  @media(min-width:1600px){
+    #summaryChart-wrap { height: 600px; }
+    .cards-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* Tablet / small laptop */
+  @media(max-width:960px){
+    .app { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: static; }
+    .detail-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Mobile */
+  @media(max-width:580px){
+    .cards-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .tab-btn { font-size: 11px; padding: 6px 10px; }
+    th, td { padding: 6px 8px; font-size: 11px; }
+  }
+
+  /* Print */
+  @media print {
+    .sidebar { display: none; }
+    .main { padding: 12px; }
+    .detail-wrap { display: block !important; page-break-before: always; }
+    .nav-btns { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-header">
+    <div class="sidebar-logo">
+      <div class="logo-mark"><svg viewBox="0 0 20 20"><path d="M10 2L2 7v6l8 5 8-5V7L10 2zm0 2.5l5.5 3.4L10 11.3 4.5 7.9 10 4.5zM3.5 9.2l5.5 3.4v5L3.5 14V9.2zm7.5 8.4v-5l5.5-3.4V14l-5.5 3.6z"/></svg></div>
+      <span class="logo-text">TN.AI Readiness</span>
+    </div>
+    <div class="sidebar-subtitle">State of Tennessee<br>STS / CIO Office &nbsp;&middot;&nbsp; FY27</div>
+  </div>
+  <div class="sidebar-section">Overview</div>
+  <button class="tab-btn active" onclick="showTab('summary')"><span class="label">Summary &amp; Opportunities</span></button>
+  <div class="sidebar-section">All 22 Agencies</div>
+  <div id="agencyNavItems"></div>
+</nav>
+<main class="main">
+  <div id="tab-summary" class="detail-wrap active">
+    <div class="page-header">
+      <h1>Agency AI Workforce Readiness Assessment</h1>
+      <div class="subtitle">State of Tennessee &nbsp;&middot;&nbsp; Strategic Technology Solutions (STS) / CIO Office &nbsp;&middot;&nbsp; FY27 Planning View</div>
+      <div class="header-badges">
+        <span class="badge badge-blue">22 agencies assessed</span>
+        <span class="badge badge-teal">$50M TN.AI platform</span>
+        <span class="badge badge-amber">$70M ERP modernization</span>
+        <span class="badge badge-slate">~43,500 state employees</span>
+      </div>
+    </div>
+    <div class="methodology">
+      <h3>How AI powers this assessment</h3>
+      <p>This dashboard uses AI-powered analysis to evaluate each state agency's readiness to adopt the TN.AI Enablement Platform. Agency scores are derived from public budget documents, state audit findings, agency technology posture data, and program activity signals &mdash; synthesized by AI across five dimensions. The result is a continuously updatable readiness map that helps STS prioritize deployment sequencing, target uplift investments, and demonstrate the power of AI as an analytical tool for government planning.</p>
+      <div class="dim-pills">
+        <span class="dim-pill">Digital infrastructure</span>
+        <span class="dim-pill">AI strategy maturity</span>
+        <span class="dim-pill">Workforce digital skills</span>
+        <span class="dim-pill">Data governance</span>
+        <span class="dim-pill">Change leadership</span>
+      </div>
+    </div>
+    <div class="metrics-grid" id="summaryMetrics"></div>
+    <div class="chart-wrap">
+      <h2>Readiness score &mdash; all 22 agencies</h2>
+      <div class="chart-desc">Sorted highest to lowest. Scores reflect current posture across five dimensions; higher scores indicate greater readiness for near-term TN.AI adoption.</div>
+      <div class="chart-legend">
+        <span><span class="legend-dot" style="background:#1D9E75"></span>High readiness &ge;70</span>
+        <span><span class="legend-dot" style="background:#BA7517"></span>Medium readiness 50&ndash;69</span>
+        <span><span class="legend-dot" style="background:#A32D2D"></span>Needs foundational uplift &lt;50</span>
+      </div>
+      <div id="summaryChart-wrap" style="position:relative;width:100%;height:clamp(380px,45vh,560px)"><canvas id="summaryChart" role="img" aria-label="Horizontal bar chart of AI workforce readiness scores for all 22 Tennessee state agencies"></canvas></div>
+    </div>
+    <div class="priority-wrap">
+      <h2>AI deployment priority by agency</h2>
+      <div class="chart-desc">Priority reflects readiness score, strategic urgency, potential TN.AI platform impact, and FY27 budget alignment. Click any row to view the full agency profile.</div>
+      <table id="priorityTable">
+        <thead><tr><th>Agency</th><th>Score</th><th>Priority</th><th>Sample AI use cases</th><th>Recommended timing</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="cards-section">
+      <h2>Agency readiness cards</h2>
+      <div class="chart-desc">Click any card to view the full readiness breakdown, intelligence signals, and AI opportunity analysis for that agency.</div>
+      <div class="cards-grid" id="summaryCards"></div>
+    </div>
+    <div class="dash-footer">
+      <span>State of Tennessee &nbsp;&middot;&nbsp; Strategic Technology Solutions / CIO Office &nbsp;&middot;&nbsp; TN.AI Enablement Initiative</span>
+      <span>Assessment period: FY27 &nbsp;&middot;&nbsp; Data as of Q2 2026</span>
+    </div>
+  </div>
+  <div id="agencyTabs"></div>
+</main>
+</div>
+<script>
+const agencies = [
+  {abbr:'STS / F&A',full:'Strategic Technology Solutions / Finance & Administration',score:82,
+   dims:[{label:'Digital infrastructure',val:92},{label:'AI strategy maturity',val:88},{label:'Workforce digital skills',val:78},{label:'Data governance',val:82},{label:'Change leadership',val:72}],
+   signals:[{type:'green',text:'CIO Darby declared 2026 "year of execution and action"; Tennessee AI Advisory Council is active and meeting quarterly'},{type:'green',text:'Roger Waynick designated STS Director of AI; ChatGPT Enterprise deployed statewide as a demonstrable early AI signal'},{type:'green',text:'AI Advisory Council co-chaired by State CIO and Finance & Administration Commissioner — strong governance foundation in place'},{type:'amber',text:'TN.AI procurement and platform architecture remain to be defined; sequencing decisions are time-sensitive'},{type:'amber',text:'$70M ERP modernization underway; native AI architecture is a stated requirement that must be designed in from the outset'}],
+   priority:'CRITICAL',timing:'Immediate — Q1 FY27',
+   useCases:['TN.AI Center of Excellence','AI governance policy engine','ERP + TN.AI unified architecture','Cross-agency AI readiness dashboard','State AI procurement advisor','Shared secure multi-agency data platform'],
+   ai:'STS / F&A is the command center for the entire TN.AI initiative. This agency serves as the proving ground for AI governance frameworks, cross-agency data standards, and platform architecture decisions. The TN.AI Center of Excellence should be co-designed within STS, integrating the AI Advisory Council governance model with operational delivery capacity. The ERP modernization and TN.AI platform are most effective when pursued as a unified modernization program — separate procurement risks redundant architecture and integration gaps. Priority actions: finalize platform architecture, establish the state AI governance policy, and define the agency onboarding model that all 21 other agencies will follow.'},
+
+  {abbr:'TDOT',full:'Department of Transportation',score:74,
+   dims:[{label:'Digital infrastructure',val:78},{label:'AI strategy maturity',val:68},{label:'Workforce digital skills',val:73},{label:'Data governance',val:70},{label:'Change leadership',val:75}],
+   signals:[{type:'green',text:'$15B 10-year capital program under the Transportation Modernization Act; 93 active projects generate extensive analytics demand'},{type:'green',text:'Rich ITS sensor infrastructure provides a strong real-time data foundation for AI analytics'},{type:'green',text:'Active construction and asset management programs generate continuous structured data suitable for AI-driven insights'},{type:'amber',text:'AI skills concentrated in small technical units; broader workforce upskilling needed across the department'},{type:'amber',text:'Program management capacity stretched across 93 concurrent projects; AI tools that reduce reporting burden have high adoption potential'}],
+   priority:'HIGH',timing:'Q1\u2013Q2 FY27',
+   useCases:['Predictive infrastructure maintenance','Real-time ITS traffic optimization','Capital project risk scoring','AI-powered asset management','Intelligent tolling & P3 analytics','Construction zone safety AI'],
+   ai:'TDOT is among the most data-rich state agencies and a natural early adopter for the TN.AI platform. ITS sensor data, capital project management records, and asset inspection records provide an immediately usable foundation for AI analytics. TDOT\'s 93-project capital program and $15B spending commitment mean that even small efficiency gains from AI translate into significant dollar value. The agency\'s existing data infrastructure and program scale make it an ideal reference agency for demonstrating TN.AI platform ROI to the broader state enterprise.'},
+
+  {abbr:'DHS',full:'Department of Human Services',score:70,
+   dims:[{label:'Digital infrastructure',val:68},{label:'AI strategy maturity',val:65},{label:'Workforce digital skills',val:73},{label:'Data governance',val:74},{label:'Change leadership',val:68}],
+   signals:[{type:'green',text:'GenAI autosummary tools and AI-powered virtual assistant (AVA) already in production — demonstrated appetite and capacity for AI adoption'},{type:'green',text:'3,800+ employees create significant potential for AI-enabled productivity improvements across 95 counties'},{type:'green',text:'Longitudinal case management data is well-suited for AI predictive analytics and service outcome modeling'},{type:'amber',text:'December 2025 audit identified vendor oversight control gaps — AI governance for third-party systems requires strengthening'},{type:'amber',text:'Benefits system complexity requires careful AI integration sequencing to avoid eligibility disruption'}],
+   priority:'HIGH',timing:'Q1\u2013Q2 FY27',
+   useCases:['AI-enabled case management co-pilot','Benefits fraud & integrity detection','Caseworker retention analytics','Expanded AVA citizen assistant','County-level service gap analysis','Automated compliance monitoring'],
+   ai:'DHS is a flagship TN.AI platform use case agency. With AI tools already in production and a large, geographically distributed workforce, DHS is positioned to rapidly expand AI-enabled workflows across its full service portfolio. The agency\'s rich case management data, covering hundreds of thousands of Tennesseans across multiple benefit programs, provides the foundation for predictive analytics that can meaningfully improve outcomes. The 95-county service footprint makes AI-enabled remote support and automated citizen services especially high-value — reducing geographic barriers to access that disproportionately affect rural Tennessee families.'},
+
+  {abbr:'DOHR',full:'Department of Human Resources',score:66,
+   dims:[{label:'Digital infrastructure',val:62},{label:'AI strategy maturity',val:58},{label:'Workforce digital skills',val:72},{label:'Data governance',val:66},{label:'Change leadership',val:70}],
+   signals:[{type:'green',text:'$70M ERP modernization replaces Edison for HR, payroll, and talent management — a clean-slate AI integration opportunity'},{type:'green',text:'Annual State Employee Report demonstrates a data-driven management culture and baseline analytics capacity'},{type:'amber',text:'Edison legacy ERP is deeply embedded across all agencies; transition requires extensive change management across the enterprise'},{type:'amber',text:'DOHR is the logical owner of statewide AI upskilling but currently lacks an AI skills development program of its own'}],
+   priority:'HIGH',timing:'Q2 FY27 (aligned to ERP timeline)',
+   useCases:['Employee attrition prediction','Statewide AI literacy program','AI-assisted talent acquisition','Cross-agency workforce analytics dashboard','Skills inventory & gap mapping','ERP AI integration — HR & payroll'],
+   ai:'DOHR sits at the intersection of two critical AI priorities: ERP modernization and workforce transformation. As the custodian of state employee data for all 43,500 employees, DOHR is uniquely positioned to lead both the supply side of AI adoption — building an AI-ready workforce through literacy programs — and the demand side — using AI to solve the most pressing people challenges facing state government. Prioritizing DOHR ensures that the human capital dimension of AI transformation is addressed proactively rather than discovered as a barrier after platform deployment.'},
+
+  {abbr:'DOE',full:'Department of Education',score:68,
+   dims:[{label:'Digital infrastructure',val:72},{label:'AI strategy maturity',val:65},{label:'Workforce digital skills',val:70},{label:'Data governance',val:68},{label:'Change leadership',val:65}],
+   signals:[{type:'green',text:'Best For All Central platform is operational and provides a modern digital interface with strong AI integration potential'},{type:'green',text:'Drive to 55 initiative creates sustained demand for AI-enabled student outcome analytics and postsecondary pipeline tracking'},{type:'green',text:'Longitudinal student data system spans K\u201312 through workforce outcomes \u2014 one of the richest datasets in state government'},{type:'amber',text:'Student data privacy (FERPA) requires careful AI governance design before analytics tools are deployed at scale'}],
+   priority:'HIGH',timing:'Q1\u2013Q2 FY27',
+   useCases:['At-risk student early warning system','Adaptive curriculum effectiveness analytics','Educator productivity co-pilot','Drive to 55 pipeline dashboard','Education-to-employment data bridge','School resource optimization'],
+   ai:'DOE holds some of the most valuable longitudinal data in state government, tracking students from early childhood through postsecondary and workforce outcomes. The TN.AI platform gives DOE the analytical engine to transform that data into actionable insights for teachers, counselors, district leaders, and state policy makers. The Drive to 55 mission creates a clear, measurable goal against which AI-enabled analytics can demonstrate direct impact. Connecting DOE data to TDLWD and TNECD through TN DATA creates a closed-loop education-to-employment intelligence system that Tennessee does not currently have.'},
+
+  {abbr:'TennCare',full:'TennCare (Medicaid Agency)',score:65,
+   dims:[{label:'Digital infrastructure',val:70},{label:'AI strategy maturity',val:62},{label:'Workforce digital skills',val:65},{label:'Data governance',val:68},{label:'Change leadership',val:60}],
+   signals:[{type:'green',text:'TennCare manages $230M in FY27 appropriations and serves over 1.9M Tennesseans — AI efficiency has significant fiscal and health equity impact'},{type:'green',text:'Managed care claims and encounter data provide a rich, structured dataset for AI fraud detection and utilization analysis'},{type:'amber',text:'Federal Medicaid compliance requirements (CMS, HIPAA) create governance complexity for AI deployment'},{type:'amber',text:'Multiple MCO relationships introduce data integration complexity requiring coordinated STS standards'}],
+   priority:'HIGH',timing:'Q2\u2013Q3 FY27',
+   useCases:['Medicaid fraud, waste & abuse detection','Member health risk stratification','MCO performance monitoring AI','Prior authorization intelligence','Social determinants integration','Pharmacy analytics & opioid surveillance'],
+   ai:'TennCare is the state\'s largest health program and one of the highest-ROI targets for AI analytics. The combination of rich claims data, large population, and significant state expenditure means that even modest improvements in fraud detection, utilization management, or care coordination translate into tens of millions of dollars in value. The TN.AI platform provides the secure, HIPAA-compliant infrastructure that makes cross-agency health analytics possible — connecting TennCare\'s clinical data with DHS social services data and DOH public health data for a comprehensive whole-person view of member health.'},
+
+  {abbr:'DCS',full:'Department of Children\'s Services',score:58,
+   dims:[{label:'Digital infrastructure',val:48},{label:'AI strategy maturity',val:52},{label:'Workforce digital skills',val:58},{label:'Data governance',val:62},{label:'Change leadership',val:56}],
+   signals:[{type:'green',text:'New child welfare case management system go-live summer 2026 creates a clean slate for AI analytics integration from day one'},{type:'amber',text:'Active federal Program Improvement Plan (PIP) creates urgency \u2014 AI-enabled outcomes reporting directly supports federal compliance'},{type:'red',text:'December 2025 audit found persistent vacancy and turnover among case managers; AI-assisted workload management is an immediate need'},{type:'red',text:'Legacy TFACTS system constraints persist; new system oversight requires sustained STS partnership from go-live onward'}],
+   priority:'HIGH',timing:'Immediate \u2014 summer 2026 go-live',
+   useCases:['Child safety risk scoring','Caseload balancing across 95 counties','Federal PIP compliance dashboard','Caseworker retention analytics','Foster care placement optimization','Outcome prediction & prevention analytics'],
+   ai:'DCS is in a critical and time-sensitive transformation window. The new child welfare system go-live in summer 2026 is the optimal moment to embed AI analytics from day one — establishing data standards, integrating AI risk tools, and building the reporting infrastructure required by the federal Program Improvement Plan. The active federal oversight creates both urgency and a compelling business case: AI-enabled outcomes reporting directly demonstrates progress to federal monitors, while AI-assisted caseworker tools address the agency\'s most acute operational challenge across 95 counties.'},
+
+  {abbr:'TNECD',full:'Dept. of Economic & Community Development',score:62,
+   dims:[{label:'Digital infrastructure',val:60},{label:'AI strategy maturity',val:60},{label:'Workforce digital skills',val:65},{label:'Data governance',val:62},{label:'Change leadership',val:63}],
+   signals:[{type:'green',text:'NTIA-approved $15.8M Digital Opportunity Plan provides a funded roadmap for digital skills investment across Tennessee'},{type:'green',text:'Economic development data \u2014 site selection, business attraction, workforce pipeline \u2014 is well-structured for AI analysis'},{type:'amber',text:'Federal grant funding uncertainty may affect digital skills program continuity in FY27'},{type:'amber',text:'TNECD spans economic development, tourism, and rural development \u2014 AI use cases vary significantly across sub-domains'}],
+   priority:'MEDIUM',timing:'Q2\u2013Q3 FY27',
+   useCases:['AI-powered site selection analytics','Business retention risk scoring','Workforce pipeline dashboard','Digital opportunity impact modeling','Rural economic development analytics','Industry cluster AI mapping'],
+   ai:'TNECD is a strong candidate for AI-powered economic intelligence tools supporting Tennessee\'s goal of leading the Southeast in high-quality job creation. By connecting TNECD data to DOE, TDLWD, and community-level datasets through the TN.AI platform, Tennessee can build a statewide economic mobility intelligence system — giving policy makers and development professionals an AI-powered view of where growth opportunities exist and where barriers need to be removed.'},
+
+  {abbr:'DOH',full:'Department of Health',score:60,
+   dims:[{label:'Digital infrastructure',val:62},{label:'AI strategy maturity',val:55},{label:'Workforce digital skills',val:62},{label:'Data governance',val:65},{label:'Change leadership',val:58}],
+   signals:[{type:'green',text:'Public health surveillance systems generate continuous epidemiological data well-suited for AI-driven pattern detection and early warning'},{type:'green',text:'Rural health challenges create a compelling use case for AI-assisted provider staffing and telehealth expansion'},{type:'amber',text:'HIPAA and data privacy constraints require a secure, compliant AI environment before health data analytics are deployed'},{type:'amber',text:'Rural health workforce shortages are among the most acute in the state \u2014 AI tools for recruitment and retention have outsized impact'}],
+   priority:'MEDIUM',timing:'Q2\u2013Q3 FY27',
+   useCases:['Disease outbreak detection & surveillance','Rural health workforce distribution AI','Population health risk analytics','Immunization rate prediction & outreach','Cross-agency health data integration','Telehealth optimization analytics'],
+   ai:'DOH offers high-impact AI use cases centered on public health surveillance, rural health equity, and workforce distribution across Tennessee\'s diverse geography. Connecting DOH data with TennCare and DHS through the TN.AI platform enables a social determinants of health analytics capability that gives public health leaders a whole-person view of community health — meaningfully reducing health disparities and improving preventive care outcomes.'},
+
+  {abbr:'TDLWD',full:'Dept. of Labor & Workforce Development',score:60,
+   dims:[{label:'Digital infrastructure',val:58},{label:'AI strategy maturity',val:55},{label:'Workforce digital skills',val:65},{label:'Data governance',val:62},{label:'Change leadership',val:60}],
+   signals:[{type:'green',text:'Jobs4TN.gov and ApprenticeshipTN platforms provide a digital foundation with structured labor market data'},{type:'green',text:'TN DATA longitudinal system links education and workforce outcomes \u2014 a foundation for AI-powered labor market analytics'},{type:'amber',text:'Unemployment insurance system legacy constraints limit speed of AI integration into claims processing workflows'},{type:'amber',text:'Federal WIOA compliance requirements add governance complexity; AI tools must be validated against federal program standards'}],
+   priority:'MEDIUM',timing:'Q2\u2013Q3 FY27',
+   useCases:['AI-powered job matching on Jobs4TN.gov','Unemployment claims integrity AI','WIOA program outcome prediction','ApprenticeshipTN placement optimization','Regional labor market intelligence','Education-to-employment pipeline analytics'],
+   ai:'TDLWD sits at the center of Tennessee\'s human capital data ecosystem and is an essential node in the TN.AI platform\'s cross-agency analytics network. Connecting TDLWD data to DOE and TNECD through TN DATA creates the closed-loop education-to-employment intelligence system that Tennessee needs to meet its Drive to 55 and economic development goals.'},
+
+  {abbr:'TDEC',full:'Dept. of Environment & Conservation',score:55,
+   dims:[{label:'Digital infrastructure',val:55},{label:'AI strategy maturity',val:48},{label:'Workforce digital skills',val:58},{label:'Data governance',val:60},{label:'Change leadership',val:55}],
+   signals:[{type:'green',text:'Environmental monitoring systems generate continuous water quality, air quality, and land use data \u2014 high-value inputs for AI compliance analytics'},{type:'green',text:'GIS and geospatial data published through TN TNMAP open data portal is an underutilized AI analytics foundation'},{type:'amber',text:'Most technology investment is compliance-driven rather than innovation-led; AI requires a clear ROI narrative for leadership adoption'},{type:'amber',text:'Geospatial AI capabilities not yet integrated with compliance workflows despite rich underlying data assets'}],
+   priority:'MEDIUM',timing:'Q3 FY27',
+   useCases:['Water quality predictive analytics','Environmental compliance risk scoring','Geospatial AI for land use change detection','Air quality forecasting & alert system','State park visitor analytics','Open data AI integration'],
+   ai:'TDEC holds significant untapped AI potential through its environmental monitoring infrastructure and geospatial data assets — many already publicly available through the TN TNMAP open data portal. The TN.AI platform can transform these data streams into actionable compliance intelligence, predictive environmental analytics, and cross-agency insights that connect environmental conditions to public health and economic development outcomes.'},
+
+  {abbr:'TDOC',full:'Department of Correction',score:52,
+   dims:[{label:'Digital infrastructure',val:48},{label:'AI strategy maturity',val:42},{label:'Workforce digital skills',val:52},{label:'Data governance',val:58},{label:'Change leadership',val:55}],
+   signals:[{type:'green',text:'Offender Management System (OMS) go-live October 2026 creates a clean data environment and natural AI integration window'},{type:'amber',text:'Tennessee Office of Reentry (TOOR) generates outcomes data that can support AI-powered recidivism risk modeling'},{type:'red',text:'No formal AI strategy or governance framework; AI ethics and policy framework must precede any deployment'},{type:'amber',text:'Facility staffing data presents an AI workforce optimization opportunity with measurable safety and cost impact'}],
+   priority:'MEDIUM',timing:'Q2 FY27 \u2014 aligned to OMS go-live',
+   useCases:['Offender risk assessment at OMS launch','Reentry success prediction & support','Facility staffing optimization','Incident pattern analytics','Cross-agency justice data integration','Behavioral health & SUD program targeting'],
+   ai:'The OMS go-live in October 2026 is the most important near-term AI enablement event for TDOC. Building AI analytics into the new system from day one is far more efficient than retrofitting afterward. All AI models used in corrections must be subject to formal validation, bias auditing, and civil liberties review before deployment — ensuring that AI tools improve outcomes fairly and do not perpetuate historical disparities in the justice system.'},
+
+  {abbr:'DGS',full:'Department of General Services',score:55,
+   dims:[{label:'Digital infrastructure',val:58},{label:'AI strategy maturity',val:48},{label:'Workforce digital skills',val:55},{label:'Data governance',val:58},{label:'Change leadership',val:55}],
+   signals:[{type:'green',text:'Central procurement role makes DGS the gateway for AI-capable contract vehicles across all state agencies'},{type:'green',text:'$20M North Data Center Relocation directly supports physical infrastructure requirements of the TN.AI platform'},{type:'amber',text:'Enterprise Contract Lifecycle Management (CLM) identified as high-value AI use case; procurement modernization underway'},{type:'amber',text:'Real property and fleet asset data available but not yet integrated into analytics workflows'}],
+   priority:'MEDIUM',timing:'Q2\u2013Q3 FY27',
+   useCases:['AI-powered contract lifecycle management','Procurement spend analytics','Real property asset intelligence','State fleet optimization','AI procurement vehicle standards','Data center transition planning AI'],
+   ai:'DGS is a foundational TN.AI infrastructure enabler in two critical ways: the North Data Center Relocation provides the physical hosting environment for the TN.AI platform, and DGS\'s procurement authority creates the mechanism for efficient AI tool acquisition across all 22 agencies. Establishing AI-capable contract vehicles through DGS removes one of the most significant barriers to agency-level AI adoption and enables all agencies to move from planning to deployment much faster.'},
+
+  {abbr:'TDMHAS',full:'Dept. of Mental Health & Substance Abuse Services',score:52,
+   dims:[{label:'Digital infrastructure',val:50},{label:'AI strategy maturity',val:48},{label:'Workforce digital skills',val:55},{label:'Data governance',val:55},{label:'Change leadership',val:52}],
+   signals:[{type:'green',text:'988 crisis line and behavioral health crisis data represent high-impact inputs for AI-assisted intervention routing'},{type:'green',text:'Treatment outcome and substance use program data provides a longitudinal dataset for AI effectiveness modeling'},{type:'amber',text:'Behavioral health data is among the most sensitive in state government; AI governance requires careful design'},{type:'amber',text:'Cross-agency complexity (DCS + DHS + TDMHAS) requires shared data standards before AI can operate across agencies'}],
+   priority:'MEDIUM',timing:'Q3 FY27',
+   useCases:['988 crisis intervention AI routing','Substance use disorder treatment matching','Provider network gap analysis','Opioid epidemic surveillance & response','Whole-person care cross-agency integration','Behavioral health workforce analytics'],
+   ai:'TDMHAS manages two of Tennessee\'s most urgent public health crises — the mental health crisis and the opioid epidemic — and AI analytics can meaningfully improve outcomes in both. The TN.AI platform provides the secure, cross-agency data environment needed to connect behavioral health data with social services, child welfare, and healthcare claims — creating a whole-person view of individuals with complex needs that no single agency currently has.'},
+
+  {abbr:'AOC',full:'Administrative Office of the Courts',score:52,
+   dims:[{label:'Digital infrastructure',val:55},{label:'AI strategy maturity',val:48},{label:'Workforce digital skills',val:52},{label:'Data governance',val:55},{label:'Change leadership',val:52}],
+   signals:[{type:'green',text:'Anticipated e-filing and case management RFP represents a modernization opportunity with AI integration potential'},{type:'green',text:'Court case data spans criminal, civil, family, and juvenile dockets \u2014 a rich multi-domain dataset for analytics when properly governed'},{type:'amber',text:'Judicial independence from Executive Branch limits STS direct authority; collaborative governance model required'},{type:'amber',text:'Court data privacy and judicial ethics constraints require specialized AI governance framework'}],
+   priority:'MEDIUM',timing:'Q1 FY27 \u2014 aligned to anticipated RFP',
+   useCases:['Court scheduling optimization','Case outcome analytics','Legal aid access prediction','Justice system cross-agency data integration','AI-assisted e-filing & self-service','Recidivism outcome reporting'],
+   ai:'The anticipated e-filing and case management RFP is the near-term AI integration opportunity for AOC. Designing AI analytics capabilities into the new system from the outset is more efficient and enables AOC to demonstrate AI value within the first year of deployment. AOC\'s case data is the connective tissue between law enforcement, corrections, reentry, and behavioral health — making it a critical integration point for a comprehensive justice-system-wide analytics platform.'},
+
+  {abbr:'Comptroller',full:'Comptroller of the Treasury',score:60,
+   dims:[{label:'Digital infrastructure',val:65},{label:'AI strategy maturity',val:55},{label:'Workforce digital skills',val:62},{label:'Data governance',val:68},{label:'Change leadership',val:50}],
+   signals:[{type:'green',text:'Audit and financial oversight data spans all state agencies and 500+ local governments \u2014 among the broadest datasets in state government'},{type:'green',text:'Local government audit responsibilities create a cross-entity AI analytics opportunity at county and municipal level'},{type:'amber',text:'Independent constitutional office \u2014 STS engagement must be collaborative rather than directive'},{type:'amber',text:'Conservative adoption posture; AI business case must emphasize audit quality and risk detection over efficiency alone'}],
+   priority:'MEDIUM',timing:'Q3\u2013Q4 FY27',
+   useCases:['Financial audit risk scoring','Local government fiscal health monitoring','Performance audit analytics','AI governance co-design role','Procurement & grant compliance AI','State revenue & expenditure forecasting'],
+   ai:'The Comptroller holds unique value in the TN.AI ecosystem as both a data asset and an AI governance ally. The breadth of data the office touches — spanning all state agencies and 500+ local governments — makes it a natural platform for cross-government AI analytics. Engaging the Comptroller as a co-governance partner strengthens the state\'s AI governance framework with independent, credible oversight that will have stronger public and legislative credibility than one developed entirely within the Executive Branch.'},
+
+  {abbr:'DoR',full:'Department of Revenue',score:58,
+   dims:[{label:'Digital infrastructure',val:62},{label:'AI strategy maturity',val:55},{label:'Workforce digital skills',val:60},{label:'Data governance',val:65},{label:'Change leadership',val:48}],
+   signals:[{type:'green',text:'Tax compliance and revenue data is high-quality, structured, and longitudinal \u2014 among the best-maintained datasets in state government'},{type:'green',text:'Digital filing infrastructure is well-established; AI audit selection integrates with minimal systems change'},{type:'amber',text:'Agency culture is historically conservative on technology; AI business case must emphasize revenue protection and taxpayer service'},{type:'amber',text:'Taxpayer data confidentiality requirements mandate strict AI data governance and access control protocols'}],
+   priority:'MEDIUM',timing:'Q3 FY27',
+   useCases:['AI-powered tax audit selection','Revenue forecasting & scenario modeling','E-commerce sales tax compliance','Taxpayer service AI assistant','Non-filer detection & outreach','Multi-agency revenue intelligence'],
+   ai:'Revenue is one of the highest-ROI AI targets in state government, yet is currently underutilized in the TN.AI planning horizon. Tax audit selection is a globally proven AI use case — models that identify high-risk returns consistently outperform manual selection and generate measurable revenue recovery that typically exceeds AI implementation cost within the first year. Tennessee\'s strong tax data quality means AI models can be built and validated faster than at most other agencies.'},
+
+  {abbr:'TDTD',full:'Dept. of Tourist Development',score:48,
+   dims:[{label:'Digital infrastructure',val:52},{label:'AI strategy maturity',val:42},{label:'Workforce digital skills',val:50},{label:'Data governance',val:48},{label:'Change leadership',val:48}],
+   signals:[{type:'green',text:'Tennessee\'s $22B+ tourism economy generates rich visitor behavior and spending data well-suited for AI demand forecasting'},{type:'amber',text:'Tourism AI use cases are largely citizen- and industry-facing \u2014 a different deployment model than most state enterprise platforms'},{type:'amber',text:'TDTD relies on STS for all technology infrastructure; limited internal IT capacity to independently drive AI adoption'},{type:'red',text:'No active AI strategy or analytics program in place; baseline digital investments needed before advanced AI tools are deployed'}],
+   priority:'LOW',timing:'Q3\u2013Q4 FY27',
+   useCases:['Visitor demand forecasting','Personalized digital marketing AI','Tourism economic impact analytics','Digital identity & citizen portal integration','Destination capacity management','Music & arts industry analytics'],
+   ai:'TDTD is a secondary TN.AI adoption target with strong long-term potential once baseline digital maturity is established. The most immediate opportunity is connecting TDTD\'s marketing and visitor data to TNECD economic development tracking through the TN.AI platform — creating a comprehensive view of tourism\'s contribution to regional economic development.'},
+
+  {abbr:'DOS',full:'Dept. of Safety & Homeland Security',score:50,
+   dims:[{label:'Digital infrastructure',val:55},{label:'AI strategy maturity',val:45},{label:'Workforce digital skills',val:52},{label:'Data governance',val:52},{label:'Change leadership',val:48}],
+   signals:[{type:'green',text:'Tennessee Highway Patrol dispatch and incident data provides a structured dataset for AI deployment optimization'},{type:'green',text:'Driver license issuance data (3.5M+ active licenses) is a high-value digital identity asset with AI fraud detection potential'},{type:'amber',text:'Law enforcement AI requires robust bias review, civil liberties safeguards, and transparent governance protocols'},{type:'red',text:'Sensitive law enforcement data domains require specialized STS AI governance frameworks before any deployment proceeds'}],
+   priority:'LOW',timing:'Q3\u2013Q4 FY27',
+   useCases:['Driver license fraud detection','THP patrol deployment optimization','Emergency response predictive routing','Digital identity integration with MyTN','Cybersecurity threat intelligence','Traffic safety analytics'],
+   ai:'DOS has significant latent AI potential in public safety and identity management, but governance prerequisites must be established first. The most important near-term opportunity is digital identity — integrating DOS\'s driver license infrastructure with the MyTN citizen portal as a trusted identity credential that reduces fraud across all state digital services. All law enforcement AI applications require formal bias auditing, civil liberties safeguards, and public transparency reporting before deployment.'},
+
+  {abbr:'DoT',full:'Department of Treasury',score:55,
+   dims:[{label:'Digital infrastructure',val:60},{label:'AI strategy maturity',val:50},{label:'Workforce digital skills',val:57},{label:'Data governance',val:60},{label:'Change leadership',val:50}],
+   signals:[{type:'green',text:'Pension fund and state investment data provides a structured financial dataset for AI risk analytics and actuarial modeling'},{type:'green',text:'Unclaimed property database is a proven AI matching use case with direct financial benefit to Tennesseans'},{type:'amber',text:'As a constitutional independent office, Treasury engagement is advisory; STS influence is indirect'},{type:'amber',text:'TCRS pension system serves 220,000+ members; AI integration requires exceptional reliability and audit trail standards'}],
+   priority:'LOW',timing:'Q4 FY27',
+   useCases:['Unclaimed property owner matching','Investment portfolio risk analytics','TCRS pension actuarial AI','Cash management optimization','Financial institution oversight analytics','State financial health reporting'],
+   ai:'Treasury offers a focused set of high-value AI use cases where the technology is proven and data quality is strong. Unclaimed property matching is the most immediately deployable — AI identifies likely matches far more effectively than manual processes, with direct financial benefit to Tennesseans. The TN.AI platform can be offered as a shared analytical resource that Treasury adopts voluntarily, consistent with its independent governance structure.'},
+
+  {abbr:'DIDD',full:'Dept. of Intellectual & Developmental Disabilities',score:45,
+   dims:[{label:'Digital infrastructure',val:42},{label:'AI strategy maturity',val:38},{label:'Workforce digital skills',val:48},{label:'Data governance',val:50},{label:'Change leadership',val:48}],
+   signals:[{type:'amber',text:'Recent merger with Commission on Aging & Disability creates an opportunity to establish new digital standards for the combined agency'},{type:'amber',text:'Medicaid waiver management and provider network data are AI-ready once governance standards are established'},{type:'red',text:'Limited digital infrastructure inherited from both merging agencies requires foundational investment before AI tools are deployed'},{type:'red',text:'Leadership transition is underway post-merger; AI strategy engagement should follow organizational stabilization'}],
+   priority:'LOW',timing:'Q4 FY27 / FY28',
+   useCases:['Waiver eligibility & waitlist analytics','Provider network gap analysis','Person-centered care plan AI support','Aging population demand forecasting','Quality of life outcomes analytics','Cross-agency integration for aging & disability'],
+   ai:'DIDD\'s merger with the Commission on Aging & Disability is a digital modernization opportunity that STS should use to establish modern technology standards for the combined agency. Once the organizational transition stabilizes, AI analytics can address critical operational challenges: managing a growing waitlist, ensuring equitable geographic access to providers, and planning for inevitably growing demand driven by Tennessee\'s aging population.'},
+
+  {abbr:'DMV',full:'Dept. of Military (Tennessee National Guard)',score:42,
+   dims:[{label:'Digital infrastructure',val:45},{label:'AI strategy maturity',val:35},{label:'Workforce digital skills',val:45},{label:'Data governance',val:48},{label:'Change leadership',val:40}],
+   signals:[{type:'amber',text:'Federal DoD AI standards (JAIC, CDAO) provide a reference architecture that state military AI adoption can align with'},{type:'amber',text:'Readiness tracking, training completion, and equipment maintenance data are potential AI analytics inputs'},{type:'red',text:'Dual state/federal governance structure significantly constrains STS authority over technology decisions for the National Guard'},{type:'red',text:'Most technology decisions are federally directed; no current state-level AI engagement pathway established'}],
+   priority:'LOW',timing:'FY28+',
+   useCases:['Readiness tracking analytics','Equipment maintenance prediction','Personnel skills matching & development','Cybersecurity threat sharing with STS','Nuclear energy & critical infrastructure coordination','Federal-state AI standards alignment'],
+   ai:'The Tennessee National Guard operates under dual state and federal governance, which constrains STS-directed AI deployment. The most practical near-term approach is for STS to share TN.AI platform capabilities as a voluntary resource and explore readiness analytics as a state-funded pilot. The National Guard\'s unique position at the federal-state interface creates opportunities to align Tennessee\'s TN.AI platform with DoD AI standards — enabling interoperability and potential access to federal AI partnership opportunities.'},
+
+  {abbr:'TDA',full:'Department of Agriculture',score:40,
+   dims:[{label:'Digital infrastructure',val:38},{label:'AI strategy maturity',val:32},{label:'Workforce digital skills',val:42},{label:'Data governance',val:45},{label:'Change leadership',val:42}],
+   signals:[{type:'green',text:'Tennessee\'s $4B+ agriculture economy and growing agri-tech sector create long-term demand for AI-powered agricultural analytics'},{type:'amber',text:'Rural broadband investment ($500M+) steadily improving digital connectivity \u2014 a prerequisite for AI tool deployment'},{type:'red',text:'Majority of TDA workforce is field-based with limited digital access; digital upskilling is a structural barrier'},{type:'red',text:'No active AI engagement; foundational technology and data governance investments needed before AI deployment is feasible'}],
+   priority:'LOW',timing:'FY28+',
+   useCases:['Precision agriculture analytics','Food safety inspection risk scoring','Agricultural supply chain optimization','Rural economic development analytics','Crop yield & soil health prediction','TN DATA agriculture integration'],
+   ai:'TDA is a Phase 3 TN.AI adoption target, contingent on rural broadband connectivity improvements being delivered through TNECD\'s Digital Opportunity Plan. Once connectivity is established, AI can address precision agriculture, food safety, and rural economic development. TDA\'s participation in the TN DATA ecosystem — connecting agricultural data to workforce, education, and economic development — can support a rural economic mobility analytics capability aligned to the state\'s rural development priorities.'}
+];
+
+function scoreClass(s){return s>=70?'score-high':s>=50?'score-mid':'score-low'}
+function barColor(v){return v>=70?'#1D9E75':v>=50?'#BA7517':'#A32D2D'}
+function scoreColors(s){
+  if(s>=70)return{bg:'#E1F5EE',text:'#0F6E56',bar:'#1D9E75'};
+  if(s>=50)return{bg:'#FEF3CD',text:'#854F0B',bar:'#BA7517'};
+  return{bg:'#FCEBEB',text:'#A32D2D',bar:'#A32D2D'};
+}
+function priorityClass(p){return({CRITICAL:'p-critical',HIGH:'p-high',MEDIUM:'p-medium',LOW:'p-low'})[p]||'p-low'}
+function dotClass(t){return({green:'dot-green',amber:'dot-amber',red:'dot-red'})[t]||'dot-amber'}
+
+const navEl=document.getElementById('agencyNavItems');
+agencies.forEach((a,i)=>{
+  navEl.innerHTML+=`<button class="tab-btn" onclick="showTab('agency-${i}')" id="nav-agency-${i}"><span class="label">${a.abbr}</span><span class="tab-score ${scoreClass(a.score)}">${a.score}</span></button>`;
+});
+
+const high=agencies.filter(a=>a.score>=70).length;
+const mid=agencies.filter(a=>a.score>=50&&a.score<70).length;
+const low=agencies.filter(a=>a.score<50).length;
+document.getElementById('summaryMetrics').innerHTML=`
+  <div class="metric-card"><div class="metric-label">Agencies assessed</div><div class="metric-val">22</div><div class="metric-sub">All executive branch agencies</div></div>
+  <div class="metric-card"><div class="metric-label">High readiness &ge;70</div><div class="metric-val" style="color:#1D9E75">${high}</div><div class="metric-sub">Ready for Phase 1 deployment</div></div>
+  <div class="metric-card"><div class="metric-label">Medium readiness 50&ndash;69</div><div class="metric-val" style="color:#BA7517">${mid}</div><div class="metric-sub">Phase 2 with targeted uplift</div></div>
+  <div class="metric-card"><div class="metric-label">Needs uplift &lt;50</div><div class="metric-val" style="color:#A32D2D">${low}</div><div class="metric-sub">Phase 3 / foundational enablement</div></div>`;
+
+const tbody=document.querySelector('#priorityTable tbody');
+const priorityOrder={CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3};
+[...agencies].sort((a,b)=>priorityOrder[a.priority]-priorityOrder[b.priority]||b.score-a.score).forEach(a=>{
+  const c=scoreColors(a.score);
+  const tags=a.useCases.map(u=>`<span class="uc-tag">${u}</span>`).join('');
+  tbody.innerHTML+=`<tr onclick="showTab('agency-${agencies.indexOf(a)}')">
+    <td><strong>${a.abbr}</strong><br><span style="color:#bbb;font-size:11px">${a.full}</span></td>
+    <td><span style="background:${c.bg};color:${c.text};padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700">${a.score}</span></td>
+    <td><span class="priority-pill ${priorityClass(a.priority)}">${a.priority}</span></td>
+    <td style="max-width:320px">${tags}</td>
+    <td style="white-space:nowrap;color:#999">${a.timing}</td>
+  </tr>`;
+});
+
+const cardsEl=document.getElementById('summaryCards');
+agencies.forEach((a,i)=>{
+  const c=scoreColors(a.score);
+  const dimRows=a.dims.map(d=>`
+    <div class="bar-row"><div class="bar-label">${d.label}</div>
+    <div class="bar-track"><div class="bar-fill" style="width:${d.val}%;background:${barColor(d.val)}"></div></div>
+    <div class="bar-num">${d.val}</div></div>`).join('');
+  const tags=a.useCases.slice(0,3).map(u=>`<span class="uc-tag">${u}</span>`).join('');
+  cardsEl.innerHTML+=`
+    <div class="summary-card" onclick="showTab('agency-${i}')">
+      <div class="sc-header">
+        <div><div class="sc-abbr">${a.abbr}</div><div class="sc-full">${a.full}</div></div>
+        <div class="sc-circle" style="background:${c.bg};color:${c.text}">${a.score}</div>
+      </div>
+      ${dimRows}
+      <div class="sc-focus"><div class="sc-focus-label">Sample AI use cases</div>${tags}</div>
+    </div>`;
+});
+
+const tabsContainer=document.getElementById('agencyTabs');
+agencies.forEach((a,i)=>{
+  const c=scoreColors(a.score);
+  const dimRows=a.dims.map(d=>`
+    <div class="dim-row"><div class="dim-label">${d.label}</div>
+    <div class="dim-track"><div class="dim-fill" style="width:${d.val}%;background:${barColor(d.val)}"></div></div>
+    <div class="dim-num">${d.val}</div></div>`).join('');
+  const signals=a.signals.map(s=>`
+    <li class="signal-item"><span class="sig-dot ${dotClass(s.type)}"></span><span>${s.text}</span></li>`).join('');
+  const tier=a.score>=70?'High readiness':a.score>=50?'Medium readiness':'Needs uplift';
+  const tierBadge=a.score>=70?'badge-teal':a.score>=50?'badge-amber':'badge-red';
+  const tags=a.useCases.map(u=>`<span class="uc-tag">${u}</span>`).join('');
+  tabsContainer.innerHTML+=`
+    <div id="tab-agency-${i}" class="detail-wrap">
+      <div class="page-header">
+        <div style="display:flex;align-items:center;gap:16px">
+          <div class="detail-circle" style="background:${c.bg};color:${c.text}">${a.score}</div>
+          <div><h1>${a.abbr}</h1><div class="subtitle">${a.full}</div></div>
+        </div>
+        <div class="header-badges" style="margin-top:14px">
+          <span class="badge badge-blue">Score: ${a.score} / 100</span>
+          <span class="badge ${tierBadge}">${tier}</span>
+          <span class="badge badge-slate">Priority: ${a.priority}</span>
+          <span class="badge badge-slate">${a.timing}</span>
+        </div>
+      </div>
+      <div class="ai-box">
+        <h3>AI opportunity for STS</h3>
+        <p>${a.ai}</p>
+      </div>
+      <div class="detail-grid">
+        <div class="detail-card">
+          <h3>Readiness dimensions</h3>
+          ${dimRows}
+        </div>
+        <div class="detail-card">
+          <h3>Readiness signals</h3>
+          <ul class="signal-list">${signals}</ul>
+          <div class="sig-legend">
+            <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#1D9E75;margin-right:4px"></span>Enabling factor</span>
+            <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#BA7517;margin-right:4px"></span>Caution / gap</span>
+            <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:#A32D2D;margin-right:4px"></span>Risk / blocker</span>
+          </div>
+        </div>
+      </div>
+      <div class="detail-card" style="margin-bottom:20px">
+        <h3>Sample AI use cases</h3>
+        <div style="padding-top:4px">${tags}</div>
+      </div>
+      <div class="nav-btns">
+        <button class="nav-btn" onclick="showTab('summary')">← All agencies</button>
+        ${i>0?`<button class="nav-btn" onclick="showTab('agency-${i-1}')">&#8592; ${agencies[i-1].abbr}</button>`:''}
+        ${i<agencies.length-1?`<button class="nav-btn" onclick="showTab('agency-${i+1}')">${agencies[i+1].abbr} &#8594;</button>`:''}
+      </div>
+      <div class="dash-footer">
+        <span>State of Tennessee &nbsp;&middot;&nbsp; Strategic Technology Solutions / CIO Office &nbsp;&middot;&nbsp; TN.AI Enablement Initiative</span>
+        <span>Assessment period: FY27 &nbsp;&middot;&nbsp; Data as of Q2 2026</span>
+      </div>
+    </div>`;
+});
+
+function buildSummaryChart(){
+  const sorted=[...agencies].sort((a,b)=>b.score-a.score);
+  new Chart(document.getElementById('summaryChart'),{
+    type:'bar',
+    data:{labels:sorted.map(a=>a.abbr),datasets:[{label:'Readiness score',data:sorted.map(a=>a.score),backgroundColor:sorted.map(a=>scoreColors(a.score).bar),borderWidth:0,borderRadius:4}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{title:ctx=>sorted[ctx[0].dataIndex].full,label:ctx=>` Readiness score: ${ctx.raw} / 100`}}},
+      scales:{x:{min:0,max:100,grid:{color:'rgba(0,0,0,0.04)'},ticks:{font:{size:11},color:'#bbb'}},y:{grid:{display:false},ticks:{font:{size:11},color:'#444'}}}}
+  });
+}
+
+function showTab(id){
+  document.querySelectorAll('.detail-wrap').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el=>el.classList.remove('active'));
+  document.getElementById(`tab-${id}`)?.classList.add('active');
+  const btn=id==='summary'?document.querySelector('.tab-btn[onclick="showTab(\'summary\')"]'):document.getElementById(`nav-${id}`);
+  if(btn)btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+buildSummaryChart();
+document.querySelectorAll('.tab-btn')[0].classList.add('active');
+</script>
+</body>
+</html>
